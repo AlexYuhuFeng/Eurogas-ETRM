@@ -11,9 +11,9 @@ from decimal import Decimal
 import httpx
 
 from eurogas_etrm import (
+    EntradeConfig,
+    EntradeSyncAdapter,
     LocalLedgerSyncAdapter,
-    NTradeConfig,
-    NTradeSyncAdapter,
     OptionTerms,
     PositionRow,
     PricingFormula,
@@ -183,24 +183,27 @@ def test_position_reconciliation_and_hmac_prefill_and_ntrade_adapter() -> None:
     trades, _ = local.pull_trades()
     assert len(trades) == 1
 
-    # N-Trade configurable adapter roundtrip
-    def ntrade_handler(request: httpx.Request) -> httpx.Response:
+    # Enuit ENTRADE configurable adapter roundtrip
+    def entrade_handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/api/v1/deals/prefill":
-            return httpx.Response(200, json={"status": "accepted", "trade_id": "NT-8881"})
+            return httpx.Response(200, json={"status": "accepted", "trade_id": "ENT-8881"})
         if request.url.path == "/api/v1/positions":
             return httpx.Response(
                 200, json={"items": [{"book_id": "B1", "hub": "TTF", "net_mwh": "500"}]}
             )
         return httpx.Response(200, json={"items": [], "next_cursor": "c2"})
 
-    ntrade = NTradeSyncAdapter(
-        NTradeConfig(base_url="https://ntrade.local", api_token="nt-tok"),
-        transport=httpx.MockTransport(ntrade_handler),
+    entrade = EntradeSyncAdapter(
+        EntradeConfig(base_url="https://entrade.local", api_token="ent-tok"),
+        transport=httpx.MockTransport(entrade_handler),
     )
     try:
-        r_nt = ntrade.submit_prefill_handoff({"idempotency_key": "idem-nt-1", "payload": payload})
-        assert r_nt.status == "accepted" and r_nt.external_trade_id == "NT-8881"
-        pos = ntrade.pull_positions(as_of_utc=datetime(2026, 12, 8, tzinfo=UTC))
+        r_ent = entrade.submit_prefill_handoff(
+            {"idempotency_key": "idem-ent-1", "payload": payload}
+        )
+        assert r_ent.status == "accepted" and r_ent.external_trade_id == "ENT-8881"
+        assert r_ent.system_name == "Enuit ENTRADE"
+        pos = entrade.pull_positions(as_of_utc=datetime(2026, 12, 8, tzinfo=UTC))
         assert len(pos) == 1
     finally:
-        ntrade.close()
+        entrade.close()

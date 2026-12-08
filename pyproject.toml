@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "eurogas-etrm"
 version = "0.1.0"
-description = "Decoupled ETRM trade ledger, FIX/EFET/Edig@s parsers, EOD reconciliation, and N-Trade bridge for EurogasNexus Core"
+description = "Decoupled ETRM trade ledger, FIX/EFET/Edig@s parsers, EOD reconciliation, and Enuit ENTRADE bridge for EurogasNexus Core"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

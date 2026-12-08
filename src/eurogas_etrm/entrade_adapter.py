@@ -1,4 +1,4 @@
-"""Pluggable ETRM & 一能 N-Trade adapters implementing Core's PortfolioSyncAdapter contract."""
+"""Pluggable ETRM & Enuit ENTRADE adapters implementing Core's PortfolioSyncAdapter contract."""
 
 from __future__ import annotations
 
@@ -149,8 +149,8 @@ class LocalLedgerSyncAdapter:
 
 
 @dataclass(frozen=True)
-class NTradeConfig:
-    """Deployment-supplied configuration for 一能 N-Trade (no proprietary URLs hard-coded)."""
+class EntradeConfig:
+    """Deployment-supplied configuration for Enuit ENTRADE (no proprietary URLs hard-coded)."""
 
     base_url: str
     api_token: str
@@ -160,14 +160,14 @@ class NTradeConfig:
     timeout_seconds: float = 20.0
 
 
-class NTradeSyncAdapter:
-    """Configurable PortfolioSyncAdapter for 一能 N-Trade (bind endpoints via deployment config)."""
+class EntradeSyncAdapter:
+    """Configurable PortfolioSyncAdapter for Enuit ENTRADE (bind via deployment config)."""
 
-    system_name = "N-Trade"
+    system_name = "Enuit ENTRADE"
 
     def __init__(
         self,
-        config: NTradeConfig,
+        config: EntradeConfig,
         *,
         transport: httpx.BaseTransport | None = None,
     ) -> None:

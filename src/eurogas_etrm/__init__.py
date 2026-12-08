@@ -1,17 +1,17 @@
-"""EurogasETRM — Decoupled ETRM ledger, open-standard parsers & N-Trade bridge."""
+"""EurogasETRM — Decoupled ETRM ledger, open-standard parsers & Enuit ENTRADE bridge."""
 
+from eurogas_etrm.entrade_adapter import (
+    EntradeConfig,
+    EntradeSyncAdapter,
+    LocalLedgerSyncAdapter,
+    PrefillReceipt,
+    verify_handoff_signature,
+)
 from eurogas_etrm.ledger import (
     OptionTerms,
     PricingFormula,
     TradeLedger,
     TradeVersion,
-)
-from eurogas_etrm.ntrade_adapter import (
-    LocalLedgerSyncAdapter,
-    NTradeConfig,
-    NTradeSyncAdapter,
-    PrefillReceipt,
-    verify_handoff_signature,
 )
 from eurogas_etrm.protocols import (
     EdigasNomination,
@@ -23,9 +23,9 @@ from eurogas_etrm.reconciliation import PositionBreak, PositionRow, reconcile_po
 
 __all__ = [
     "EdigasNomination",
+    "EntradeConfig",
+    "EntradeSyncAdapter",
     "LocalLedgerSyncAdapter",
-    "NTradeConfig",
-    "NTradeSyncAdapter",
     "OptionTerms",
     "PositionBreak",
     "PositionRow",
