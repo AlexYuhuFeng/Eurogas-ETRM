@@ -54,8 +54,12 @@ class TradeVersion:
     parent_trade_id: str | None = None
     novated_from_trade_id: str | None = None
     uti: str | None = None
+    reporting_lei: str | None = None
     counterparty_lei: str | None = None
+    acer_code: str | None = None
+    delivery_point_eic: str | None = None
     venue_mic: str | None = None
+    ccp_id: str | None = None
     cancelled_at_utc: datetime | None = None
 
 
@@ -64,6 +68,72 @@ class TradeLedger:
 
     def __init__(self) -> None:
         self._versions: dict[str, list[TradeVersion]] = {}
+
+    def book_internal_transfer(
+        self,
+        *,
+        transfer_id: str,
+        from_book_id: str,
+        to_book_id: str,
+        hub: str,
+        delivery_start: date,
+        delivery_end: date,
+        volume_mwh: Decimal,
+        transfer_price: Decimal,
+        currency: str,
+        recorded_at_utc: datetime,
+        instrument: str = "physical",
+    ) -> tuple[TradeVersion, TradeVersion]:
+        """Book an atomic cross-book internal transfer (e.g. LNG regas -> TTF pipe book).
+
+        Creates paired SELL (from_book) and BUY (to_book) mirror legs linked by
+        ``parent_trade_id=transfer_id`` with ``is_internal_transfer=True``, ensuring
+        zero net firm-level market exposure while tracking book-level P&L accurately.
+        """
+
+        if from_book_id == to_book_id:
+            raise ValueError("Internal transfer requires distinct from_book_id and to_book_id")
+        sell_leg = self.book(
+            TradeVersion(
+                trade_id=f"{transfer_id}-SELL",
+                version=1,
+                status="ACTIVE",
+                book_id=from_book_id,
+                counterparty=f"INTERNAL:{to_book_id}",
+                hub=hub,
+                instrument=instrument,
+                side="SELL",
+                delivery_start=delivery_start,
+                delivery_end=delivery_end,
+                volume_mwh=volume_mwh,
+                currency=currency,
+                recorded_at_utc=recorded_at_utc,
+                fixed_price=transfer_price,
+                is_internal_transfer=True,
+                parent_trade_id=transfer_id,
+            )
+        )
+        buy_leg = self.book(
+            TradeVersion(
+                trade_id=f"{transfer_id}-BUY",
+                version=1,
+                status="ACTIVE",
+                book_id=to_book_id,
+                counterparty=f"INTERNAL:{from_book_id}",
+                hub=hub,
+                instrument=instrument,
+                side="BUY",
+                delivery_start=delivery_start,
+                delivery_end=delivery_end,
+                volume_mwh=volume_mwh,
+                currency=currency,
+                recorded_at_utc=recorded_at_utc,
+                fixed_price=transfer_price,
+                is_internal_transfer=True,
+                parent_trade_id=transfer_id,
+            )
+        )
+        return sell_leg, buy_leg
 
     def book(self, trade: TradeVersion) -> TradeVersion:
         if trade.trade_id in self._versions:
