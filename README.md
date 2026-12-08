@@ -1,6 +1,6 @@
 # EurogasETRM
 
-Decoupled ETRM ledger, open-standard European gas protocol parsers (FIX Drop Copy, EFET CpML XML, Edig@s XML), EOD trade/position reconciliation, and **external ETRM ()** / external ETRM bridge for **EurogasNexus Core**.
+Decoupled ETRM ledger, open-standard European gas protocol parsers (FIX Drop Copy, EFET CpML XML, Edig@s XML), EOD trade/position reconciliation, and **external ETRM** / external ETRM bridge for **EurogasNexus Core**.
 
 ## Architecture (Pluggable `PortfolioSyncAdapter` Pattern)
 

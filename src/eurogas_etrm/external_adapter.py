@@ -161,7 +161,7 @@ class ExternalEtrmConfig:
 
 
 class ExternalEtrmSyncAdapter:
-    """Configurable PortfolioSyncAdapter for external ETRM (bind endpoints via deployment config)."""
+    """Configurable PortfolioSyncAdapter for external ETRM (bind via deployment config)."""
 
     system_name = "external ETRM"
 

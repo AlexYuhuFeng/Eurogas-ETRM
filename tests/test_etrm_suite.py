@@ -11,9 +11,9 @@ from decimal import Decimal
 import httpx
 
 from eurogas_etrm import (
-    LocalLedgerSyncAdapter,
     ExternalEtrmConfig,
     ExternalEtrmSyncAdapter,
+    LocalLedgerSyncAdapter,
     OptionTerms,
     PositionRow,
     PricingFormula,
@@ -186,7 +186,7 @@ def test_position_reconciliation_and_hmac_prefill_and_external_adapter() -> None
     # external ETRM configurable adapter roundtrip
     def external_handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/api/v1/deals/prefill":
-            return httpx.Response(200, json={"status": "accepted", "trade_id": "NT-8881"})
+            return httpx.Response(200, json={"status": "accepted", "trade_id": "ENT-8881"})
         if request.url.path == "/api/v1/positions":
             return httpx.Response(
                 200, json={"items": [{"book_id": "B1", "hub": "TTF", "net_mwh": "500"}]}
@@ -194,12 +194,15 @@ def test_position_reconciliation_and_hmac_prefill_and_external_adapter() -> None
         return httpx.Response(200, json={"items": [], "next_cursor": "c2"})
 
     external = ExternalEtrmSyncAdapter(
-        ExternalEtrmConfig(base_url="https://external.local", api_token="nt-tok"),
+        ExternalEtrmConfig(base_url="https://external.local", api_token="ent-tok"),
         transport=httpx.MockTransport(external_handler),
     )
     try:
-        r_nt = external.submit_prefill_handoff({"idempotency_key": "idem-nt-1", "payload": payload})
-        assert r_nt.status == "accepted" and r_nt.external_trade_id == "NT-8881"
+        r_ent = external.submit_prefill_handoff(
+            {"idempotency_key": "idem-ent-1", "payload": payload}
+        )
+        assert r_ent.status == "accepted" and r_ent.external_trade_id == "ENT-8881"
+        assert r_ent.system_name == "external ETRM"
         pos = external.pull_positions(as_of_utc=datetime(2026, 12, 8, tzinfo=UTC))
         assert len(pos) == 1
     finally:
