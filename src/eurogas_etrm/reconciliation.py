@@ -2,9 +2,58 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from decimal import Decimal
+
+EOD_POSITIONS_CONTRACT_VERSION = "etrm.eod_positions.v1"
+
+
+@dataclass(frozen=True)
+class HandoffAck:
+    """Callback acknowledgement written back to EurogasNexus Core after ETRM booking."""
+
+    case_id: str
+    etrm_system: str  # e.g. "Enuit ENTRADE" | "EurogasETRM"
+    etrm_trade_id: str
+    handoff_sha256: str
+    booked_at_utc: datetime
+    status: str = "BOOKED"
+
+    def as_dict(self) -> dict[str, str]:
+        return {
+            "contract": "etrm.handoff_ack.v1",
+            "case_id": self.case_id,
+            "etrm_system": self.etrm_system,
+            "etrm_trade_id": self.etrm_trade_id,
+            "handoff_sha256": self.handoff_sha256,
+            "booked_at_utc": self.booked_at_utc.isoformat(),
+            "status": self.status,
+        }
+
+
+def build_handoff_ack(
+    *,
+    case_id: str,
+    etrm_trade_id: str,
+    handoff_payload: dict,
+    etrm_system: str = "Enuit ENTRADE",
+    booked_at_utc: datetime | None = None,
+) -> HandoffAck:
+    """Create a deterministic SHA-256 verified handoff acknowledgement for Core callback."""
+
+    canonical = json.dumps(handoff_payload, sort_keys=True, separators=(",", ":"), default=str)
+    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    return HandoffAck(
+        case_id=case_id,
+        etrm_system=etrm_system,
+        etrm_trade_id=etrm_trade_id,
+        handoff_sha256=digest,
+        booked_at_utc=booked_at_utc or datetime.now(UTC),
+    )
 
 
 @dataclass(frozen=True)
@@ -37,7 +86,7 @@ def reconcile_positions(
     volume_tolerance_mwh: Decimal = Decimal("0.01"),
     mtm_tolerance_eur: Decimal = Decimal("1.00"),
 ) -> list[PositionBreak]:
-    """Compare Core-derived positions against official ETRM / N-Trade EOD positions."""
+    """Compare Core-derived positions against official ETRM / Enuit ENTRADE EOD positions."""
 
     core_map = {(r.book_id, r.hub.upper(), r.delivery_month): r for r in core_rows}
     etrm_map = {(r.book_id, r.hub.upper(), r.delivery_month): r for r in etrm_rows}
