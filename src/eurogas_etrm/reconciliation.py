@@ -86,7 +86,7 @@ def reconcile_positions(
     volume_tolerance_mwh: Decimal = Decimal("0.01"),
     mtm_tolerance_eur: Decimal = Decimal("1.00"),
 ) -> list[PositionBreak]:
-    """Compare Core-derived positions against official ETRM / external ETRM EOD positions."""
+    """Compare Core-derived positions against official external ETRM EOD positions."""
 
     core_map = {(r.book_id, r.hub.upper(), r.delivery_month): r for r in core_rows}
     etrm_map = {(r.book_id, r.hub.upper(), r.delivery_month): r for r in etrm_rows}

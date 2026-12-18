@@ -183,7 +183,7 @@ def test_position_reconciliation_and_hmac_prefill_and_external_adapter() -> None
     trades, _ = local.pull_trades()
     assert len(trades) == 1
 
-    # external ETRM configurable adapter roundtrip
+    # External ETRM configurable adapter roundtrip
     def external_handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/api/v1/deals/prefill":
             return httpx.Response(200, json={"status": "accepted", "trade_id": "ENT-8881"})
@@ -194,7 +194,7 @@ def test_position_reconciliation_and_hmac_prefill_and_external_adapter() -> None
         return httpx.Response(200, json={"items": [], "next_cursor": "c2"})
 
     external = ExternalEtrmSyncAdapter(
-        ExternalEtrmConfig(base_url="https://external.local", api_token="ent-tok"),
+        ExternalEtrmConfig(base_url="https://etrm.example.invalid", api_token="etrm-test-token"),
         transport=httpx.MockTransport(external_handler),
     )
     try:
