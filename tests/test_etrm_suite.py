@@ -11,8 +11,8 @@ from decimal import Decimal
 import httpx
 
 from eurogas_etrm import (
-    EntradeConfig,
-    EntradeSyncAdapter,
+    ExternalEtrmConfig,
+    ExternalEtrmSyncAdapter,
     LocalLedgerSyncAdapter,
     OptionTerms,
     PositionRow,
@@ -183,8 +183,8 @@ def test_position_reconciliation_and_hmac_prefill_and_ntrade_adapter() -> None:
     trades, _ = local.pull_trades()
     assert len(trades) == 1
 
-    # Enuit ENTRADE configurable adapter roundtrip
-    def entrade_handler(request: httpx.Request) -> httpx.Response:
+    # External ETRM configurable adapter roundtrip
+    def external_handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/api/v1/deals/prefill":
             return httpx.Response(200, json={"status": "accepted", "trade_id": "ENT-8881"})
         if request.url.path == "/api/v1/positions":
@@ -193,17 +193,17 @@ def test_position_reconciliation_and_hmac_prefill_and_ntrade_adapter() -> None:
             )
         return httpx.Response(200, json={"items": [], "next_cursor": "c2"})
 
-    entrade = EntradeSyncAdapter(
-        EntradeConfig(base_url="https://entrade.local", api_token="ent-tok"),
-        transport=httpx.MockTransport(entrade_handler),
+    external = ExternalEtrmSyncAdapter(
+        ExternalEtrmConfig(base_url="https://etrm.example.invalid", api_token="etrm-test-token"),
+        transport=httpx.MockTransport(external_handler),
     )
     try:
-        r_ent = entrade.submit_prefill_handoff(
+        r_ent = external.submit_prefill_handoff(
             {"idempotency_key": "idem-ent-1", "payload": payload}
         )
         assert r_ent.status == "accepted" and r_ent.external_trade_id == "ENT-8881"
-        assert r_ent.system_name == "Enuit ENTRADE"
-        pos = entrade.pull_positions(as_of_utc=datetime(2026, 12, 8, tzinfo=UTC))
+        assert r_ent.system_name == "external ETRM"
+        pos = external.pull_positions(as_of_utc=datetime(2026, 12, 8, tzinfo=UTC))
         assert len(pos) == 1
     finally:
-        entrade.close()
+        external.close()

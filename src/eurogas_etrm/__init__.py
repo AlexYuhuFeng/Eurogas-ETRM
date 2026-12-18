@@ -1,4 +1,4 @@
-"""EurogasETRM — Decoupled ETRM ledger, open-standard parsers & Enuit ENTRADE bridge."""
+"""EurogasETRM — Decoupled ETRM ledger, open-standard parsers & external ETRM bridge."""
 
 from eurogas_etrm.access import (
     MARKET_ACCESS_CONTRACT_VERSION,
@@ -10,9 +10,9 @@ from eurogas_etrm.access import (
     export_access_json,
     read_access_list,
 )
-from eurogas_etrm.entrade_adapter import (
-    EntradeConfig,
-    EntradeSyncAdapter,
+from eurogas_etrm.external_adapter import (
+    ExternalEtrmConfig,
+    ExternalEtrmSyncAdapter,
     LocalLedgerSyncAdapter,
     PrefillReceipt,
     verify_handoff_signature,
@@ -37,8 +37,8 @@ __all__ = [
     "AccessList",
     "AccessProblem",
     "EdigasNomination",
-    "EntradeConfig",
-    "EntradeSyncAdapter",
+    "ExternalEtrmConfig",
+    "ExternalEtrmSyncAdapter",
     "LocalLedgerSyncAdapter",
     "OptionTerms",
     "PositionBreak",

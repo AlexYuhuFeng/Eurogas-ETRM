@@ -1,4 +1,4 @@
-"""Pluggable ETRM & Enuit ENTRADE adapters implementing Core's PortfolioSyncAdapter contract."""
+"""Pluggable ETRM adapters implementing Core's PortfolioSyncAdapter contract."""
 
 from __future__ import annotations
 
@@ -149,8 +149,9 @@ class LocalLedgerSyncAdapter:
 
 
 @dataclass(frozen=True)
-class EntradeConfig:
-    """Deployment-supplied configuration for Enuit ENTRADE (no proprietary URLs hard-coded)."""
+class ExternalEtrmConfig:
+    """Deployment-supplied configuration for the firm's external ETRM (no proprietary names or URLs
+    hard-coded)."""
 
     base_url: str
     api_token: str
@@ -158,20 +159,21 @@ class EntradeConfig:
     positions_path: str = "/api/v1/positions"
     prefill_path: str = "/api/v1/deals/prefill"
     timeout_seconds: float = 20.0
+    #: The name receipts and reconciliations show; the deployment sets the firm's own.
+    system_name: str = "external ETRM"
 
 
-class EntradeSyncAdapter:
-    """Configurable PortfolioSyncAdapter for Enuit ENTRADE (bind via deployment config)."""
-
-    system_name = "Enuit ENTRADE"
+class ExternalEtrmSyncAdapter:
+    """Configurable PortfolioSyncAdapter for the firm's ETRM, bound by deployment config."""
 
     def __init__(
         self,
-        config: EntradeConfig,
+        config: ExternalEtrmConfig,
         *,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
         self.config = config
+        self.system_name = config.system_name
         self._client = httpx.Client(
             base_url=config.base_url.rstrip("/"),
             headers={"Authorization": f"Bearer {config.api_token}"},

@@ -100,10 +100,10 @@ def test_imbalance_cashout_oba_and_handoff_ack() -> None:
 
     ack = build_handoff_ack(
         case_id="case-123",
-        etrm_trade_id="ENTRADE-998877",
+        etrm_trade_id="ETRM-998877",
         handoff_payload={"case_id": "case-123", "hub": "TTF", "mwh": 10000},
-        etrm_system="Enuit ENTRADE",
+        etrm_system="external ETRM",
     )
     assert EOD_POSITIONS_CONTRACT_VERSION == "etrm.eod_positions.v1"
-    assert ack.etrm_system == "Enuit ENTRADE"
+    assert ack.etrm_system == "external ETRM"
     assert len(ack.handoff_sha256) == 64

@@ -17,7 +17,7 @@ class HandoffAck:
     """Callback acknowledgement written back to EurogasNexus Core after ETRM booking."""
 
     case_id: str
-    etrm_system: str  # e.g. "Enuit ENTRADE" | "EurogasETRM"
+    etrm_system: str  # e.g. "external ETRM" | "EurogasETRM"
     etrm_trade_id: str
     handoff_sha256: str
     booked_at_utc: datetime
@@ -40,7 +40,7 @@ def build_handoff_ack(
     case_id: str,
     etrm_trade_id: str,
     handoff_payload: dict,
-    etrm_system: str = "Enuit ENTRADE",
+    etrm_system: str = "external ETRM",
     booked_at_utc: datetime | None = None,
 ) -> HandoffAck:
     """Create a deterministic SHA-256 verified handoff acknowledgement for Core callback."""
@@ -86,7 +86,7 @@ def reconcile_positions(
     volume_tolerance_mwh: Decimal = Decimal("0.01"),
     mtm_tolerance_eur: Decimal = Decimal("1.00"),
 ) -> list[PositionBreak]:
-    """Compare Core-derived positions against official ETRM / Enuit ENTRADE EOD positions."""
+    """Compare Core-derived positions against official external ETRM EOD positions."""
 
     core_map = {(r.book_id, r.hub.upper(), r.delivery_month): r for r in core_rows}
     etrm_map = {(r.book_id, r.hub.upper(), r.delivery_month): r for r in etrm_rows}
