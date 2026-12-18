@@ -54,6 +54,14 @@ checked rows in a fixed order as `etrm.market_access.v1`, the file EurogasNexus 
 as its read copy, or as JSON for any other system. `examples/market_access.example.csv`
 shows the shape with invented rows; keep the real list outside this repository.
 
+## Shared file contracts
+
+`contracts/` holds a pinned copy of the machine-readable contracts and invented samples for
+`etrm.market_access.v1` (written here) and `etrm.bookings.v1` (read by EurogasNexus Core),
+copied from Eurogas-Nexus `contracts/`. `tests/test_shared_contracts.py` fails when a copy
+changes without its SHA-256 pin, or when the export no longer matches the contract: update
+the files and the pins together with Nexus.
+
 ## Quick Start
 
 ```bash
